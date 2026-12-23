@@ -15,6 +15,12 @@ For a more detailed step-by-step guild on how to use Authgear with Express, chec
 
 Create `.env` file according to `.env_template` and fill in the configuration with info obtained from the Authgear Portal.
 
+Set `SESSION_SECRET` to a long random string, which signs the session cookie. Generate one with:
+
+```
+openssl rand -base64 32
+```
+
 ### Install dependency
 
 ```

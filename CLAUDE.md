@@ -22,6 +22,7 @@ Runtime config comes entirely from environment variables loaded via `dotenv`. Co
 
 - `AUTHGEAR_CLIENT_ID`, `AUTHGEAR_CLIENT_SECRET` — OAuth client credentials
 - `AUTHGEAR_ENDPOINT` — base URL of the Authgear project (all OAuth URLs are built relative to this via `new URL(path, AUTHGEAR_ENDPOINT)`)
+- `SESSION_SECRET` — signs the `express-session` cookie; the app refuses to start without it
 - `AUTHGEAR_REDIRECT_URL` — must match the `/auth-redirect` route and be registered in the portal (default `http://localhost:3000/auth-redirect`)
 
 ## Architecture
@@ -37,6 +38,5 @@ Tokens are kept server-side in `express-session` (in-memory store). `refreshAcce
 
 ## Known rough edges (this is demo code)
 
-- The session secret is hardcoded in `app.js` rather than read from env.
 - Session cookie options are empty (no `secure`/`maxAge`); the default memory store is not production-grade.
 - No PKCE in the OAuth flow.

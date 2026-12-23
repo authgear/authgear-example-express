@@ -4,12 +4,16 @@ const axios = require("axios");
 const session = require("express-session");
 require("dotenv").config({ quiet: true });
 
+if (!process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET is not set. Add a long random string to .env.");
+}
+
 const app = express();
 const port = process.env.PORT || 3000;
 app.use(express.urlencoded({ extended: true }));
 app.use(
   session({
-    secret: "your_strong_secret_key", // Replace with a strong, randomly generated secret
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {},
