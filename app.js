@@ -1,3 +1,4 @@
+const crypto = require("node:crypto");
 const express = require('express');
 const axios = require("axios");
 const session = require("express-session");
@@ -93,10 +94,22 @@ app.get("/login", async(req, res) => {
   authorizedUrl.searchParams.set('redirect_uri', process.env.AUTHGEAR_REDIRECT_URL);
   authorizedUrl.searchParams.set('response_type', 'code');
   authorizedUrl.searchParams.set('scope', scopes);
+  // Random state, checked in /auth-redirect, so a callback the user did not
+  // start (login CSRF) is rejected.
+  const state = crypto.randomBytes(16).toString("base64url");
+  req.session.oauth_state = state;
+  authorizedUrl.searchParams.set('state', state);
   res.redirect(authorizedUrl.toString());
 });
 
 app.get("/auth-redirect", async(req, res) => {
+  const expectedState = req.session.oauth_state;
+  // Single use: a replayed callback finds no state.
+  delete req.session.oauth_state;
+  if (typeof req.query.state !== "string" || expectedState == null || req.query.state !== expectedState) {
+    return res.status(400).send("Invalid state parameter");
+  }
+
   if (req.query.code != null) {
     const data = {
       client_id: process.env.AUTHGEAR_CLIENT_ID,

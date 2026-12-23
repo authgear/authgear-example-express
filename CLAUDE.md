@@ -29,8 +29,8 @@ Runtime config comes entirely from environment variables loaded via `dotenv`. Co
 The OAuth Authorization Code flow is implemented by hand against Authgear's OIDC endpoints — there is no Authgear SDK. The four routes in `app.js` are the whole flow:
 
 - `GET /` — if a session access token exists, refreshes it if expired then calls `/oauth2/userinfo` and renders user info; otherwise renders a login link. HTML is returned as inline template strings (no view engine).
-- `GET /login` — builds the `/oauth2/authorize` URL (scopes `openid offline_access`, `response_type=code`) and redirects to Authgear.
-- `GET /auth-redirect` — the redirect URI; exchanges `?code` for tokens at `/oauth2/token` and stores `access_token`, `refresh_token`, and `expire_at` in the session.
+- `GET /login` — builds the `/oauth2/authorize` URL (scopes `openid offline_access`, `response_type=code`, a random `state` stored in the session) and redirects to Authgear.
+- `GET /auth-redirect` — the redirect URI; rejects the request with 400 unless `?state` matches the one in the session (then clears it), and exchanges `?code` for tokens at `/oauth2/token` and stores `access_token`, `refresh_token`, and `expire_at` in the session.
 - `GET /logout` — destroys the session and redirects to Authgear's `/oauth2/end_session`.
 
 Tokens are kept server-side in `express-session` (in-memory store). `refreshAccessTokenIfExpired()` compares `req.session.expire_at` (epoch ms) against now and silently performs a `refresh_token` grant when needed. `axios` is used for all HTTP calls to Authgear.
@@ -39,4 +39,4 @@ Tokens are kept server-side in `express-session` (in-memory store). `refreshAcce
 
 - The session secret is hardcoded in `app.js` rather than read from env.
 - Session cookie options are empty (no `secure`/`maxAge`); the default memory store is not production-grade.
-- No CSRF/`state` parameter is used in the OAuth flow, and no PKCE.
+- No PKCE in the OAuth flow.
